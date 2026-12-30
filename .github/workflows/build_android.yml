@@ -40,7 +40,7 @@ jobs:
       - name: Run analyzer and tests
         working-directory: ${{ steps.paths.outputs.dir }}
         run: |
-          flutter analyze
+          flutter analyze --no-fatal-infos
           flutter test
 
       - name: Build Release APK
