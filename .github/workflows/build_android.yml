@@ -1,0 +1,64 @@
+name: Build Android APK & AAB
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Check project directory
+        id: paths
+        run: |
+          if [ -f "quickoo_mart/pubspec.yaml" ]; then
+            echo "dir=quickoo_mart" >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install dependencies
+        working-directory: ${{ steps.paths.outputs.dir }}
+        run: flutter pub get
+
+      - name: Run analyzer and tests
+        working-directory: ${{ steps.paths.outputs.dir }}
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Build Release APK
+        working-directory: ${{ steps.paths.outputs.dir }}
+        run: flutter build apk --release
+
+      - name: Build Play Store AAB
+        working-directory: ${{ steps.paths.outputs.dir }}
+        run: flutter build appbundle --release
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: quickoo-mart-apk
+          path: ${{ steps.paths.outputs.dir }}/build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Upload Play Store AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: quickoo-mart-aab
+          path: ${{ steps.paths.outputs.dir }}/build/app/outputs/bundle/release/app-release.aab

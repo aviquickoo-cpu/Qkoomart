@@ -1,0 +1,13 @@
+# Flutter / Android build & signing artifacts
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+android/local.properties
+android/key.properties
+android/app/*.jks
+android/app/*.keystore
+android/.gradle/
+*.iml
+.idea/
